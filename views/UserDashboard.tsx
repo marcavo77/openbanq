@@ -37,7 +37,9 @@ import {
   Calendar,
   Trophy,
   FileText,
-  Loader2
+  Loader2,
+  Banknote,
+  Copy
 } from 'lucide-react';
 import { CURRENCY, COUNTRIES } from '../constants';
 
@@ -192,11 +194,20 @@ const StockMarketWidget: React.FC = () => {
                     <div className="flex items-center gap-3">
                        <div className="w-8 h-8 rounded-full bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                           <img 
-                            src={`https://logo.clearbit.com/${stock.domain}`} 
+                            src={`/logos/${stock.symbol.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`} 
                             alt={stock.name}
                             className="w-full h-full object-contain"
-                            onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/32?text=' + stock.symbol[0]; }}
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              img.style.display = 'none';
+                              if (img.nextElementSibling) {
+                                (img.nextElementSibling as HTMLElement).style.display = 'flex';
+                              }
+                            }}
                           />
+                          <span className="hidden items-center justify-center text-slate-900 font-bold text-xs w-full h-full">
+                            {stock.symbol.slice(0, 2)}
+                          </span>
                        </div>
                        <div className="min-w-0">
                           <div className="text-white font-bold text-sm leading-tight truncate">{stock.symbol}</div>
@@ -380,12 +391,23 @@ const SavingsGlobalRankingWidget: React.FC = () => {
                                                 <OpenBanqueIcon size="100%" className="w-full h-full" />
                                             </div>
                                         ) : (
-                                            <img 
-                                                src={`https://logo.clearbit.com/${company.logoDomain}`} 
-                                                alt={company.name}
-                                                className="w-full h-full object-contain"
-                                                onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/32?text=' + company.symbol[0]; }}
-                                            />
+                                            <>
+                                                <img 
+                                                    src={`/logos/${company.symbol.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`} 
+                                                    alt={company.name}
+                                                    className="w-full h-full object-contain"
+                                                    onError={(e) => {
+                                                      const img = e.currentTarget;
+                                                      img.style.display = 'none';
+                                                      if (img.nextElementSibling) {
+                                                        (img.nextElementSibling as HTMLElement).style.display = 'flex';
+                                                      }
+                                                    }}
+                                                />
+                                                <span className="hidden items-center justify-center text-slate-900 font-bold text-[10px] w-full h-full">
+                                                    {company.symbol.slice(0, 2)}
+                                                </span>
+                                            </>
                                         )}
                                     </div>
 
@@ -417,6 +439,45 @@ const SavingsGlobalRankingWidget: React.FC = () => {
     );
 };
 
+
+const IbanBadge: React.FC<{ iban?: string; compact?: boolean }> = ({ iban, compact = false }) => {
+  const { t } = useBank();
+  const [copied, setCopied] = useState(false);
+  if (!iban) return null;
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(iban);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className={`${compact ? 'bg-slate-900/60 border border-white/10 rounded-xl p-3 mt-4' : 'glass-panel p-4 rounded-2xl border border-emerald-500/20'} flex items-center justify-between gap-3`}>
+      <div className="min-w-0">
+        <div className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1.5">
+          <Landmark className="h-3 w-3" />
+          <span>{t('dashboard.iban') || 'IBAN'}</span>
+        </div>
+        <div className="font-mono text-white text-xs sm:text-sm tracking-wider select-all break-all">
+          {iban}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`shrink-0 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+          copied
+            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+            : 'bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-700'
+        }`}
+        title={copied ? (t('dashboard.ibanCopied') || 'IBAN copié !') : (t('dashboard.copyIban') || 'Copier l\'IBAN')}
+      >
+        {copied ? <CheckCircle className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        <span className="hidden sm:inline">{copied ? (t('dashboard.ibanCopied') || 'Copié') : (t('dashboard.copyIban') || 'Copier')}</span>
+      </button>
+    </div>
+  );
+};
 
 const CreditCardDisplay: React.FC = () => {
   const { currentUser, t, language } = useBank();
@@ -1185,59 +1246,67 @@ const TransferModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="space-y-8 text-center py-4 relative">
             
             {/* --- VISUALIZATION AREA --- */}
-            <div className="relative h-32 md:h-40 mb-8 w-full mx-auto flex items-center justify-between px-8 md:px-6">
+            <div className="relative h-48 md:h-52 mb-8 w-full mx-auto flex items-center justify-between px-8 md:px-6">
                 
-                {/* Connecting Line (Background) */}
-                <div className="absolute left-16 right-16 top-1/2 h-1 bg-slate-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-500/30 w-full animate-pulse"></div>
+                {/* Connecting Line (centered vertically with the circles) */}
+                <div className="absolute left-16 right-16 top-1/2 -translate-y-1/2 h-1 bg-slate-700 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-cyan-400 rounded-full transition-all duration-300 ease-linear"
+                      style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
+                    ></div>
                 </div>
 
                 {/* Left Node (Sender) */}
-                <div className="relative z-10 flex flex-col items-center gap-3 animate-float">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-slate-800 border-2 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.3)] flex items-center justify-center relative p-2">
+                <div className="relative z-10 flex items-center justify-center">
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-slate-800 border-2 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.35)] flex items-center justify-center relative p-2">
                         <div className="absolute inset-0 bg-emerald-500/10 rounded-full animate-ping-slow"></div>
                         <OpenBanqueIcon size={40} />
                     </div>
-                    <div className="text-emerald-400 font-bold text-xs md:text-sm">Open Banque</div>
+                    <div className="absolute top-full mt-3 left-1/2 -translate-x-1/2 text-emerald-400 font-bold text-xs md:text-sm whitespace-nowrap">
+                        Open Banque
+                    </div>
                 </div>
 
                 {/* Right Node (Receiver) */}
-                <div className="relative z-10 flex flex-col items-center gap-3 animate-float-delayed">
+                <div className="relative z-10 flex items-center justify-center">
                      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-slate-800 border-2 flex items-center justify-center transition-all duration-500 ${completed ? 'border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.5)] bg-emerald-500/10' : 'border-slate-600'}`}>
                         {completed ? <CheckCircle className="h-6 w-6 md:h-10 md:w-10 text-emerald-400" /> : <Landmark className="h-6 w-6 md:h-10 md:w-10 text-gray-400" />}
                     </div>
-                    <div className={completed ? "text-emerald-400 font-bold text-xs md:text-sm" : "text-gray-400 text-xs md:text-sm"}>
+                    <div className={`absolute top-full mt-3 left-1/2 -translate-x-1/2 max-w-[110px] truncate text-xs md:text-sm ${completed ? 'text-emerald-400 font-bold' : 'text-gray-400'}`}>
                         {activeRecipient || 'Destinataire'}
                     </div>
                 </div>
 
-                {/* MOVING PACKET (The Money) */}
-                {/* 
-                   Logic: 
-                   Mobile: Nodes are centered at 32px (16x16 / 2) + padding 32px (px-8) = 64px from edge. 4rem.
-                   Desktop: Nodes are centered at 40px (20x20 / 2) + padding 24px (px-6) = 64px from edge. 4rem.
-                   Line: left-16 = 4rem.
-                   So calc(4rem + ...) works perfectly for both breakpoints.
-                */}
+                {/* MOVING PACKET (Concentric Circle + Banknote Icon + Floating Amount Pill) */}
                 <div 
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-200 ease-linear z-20 flex flex-col items-center"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-200 ease-linear z-20 flex items-center justify-center"
                     style={{ left: `calc(4rem + (100% - 8rem) * ${progress / 100})` }} 
                 >
-                    <div className="bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,0.8)] flex items-center justify-center text-emerald-600 font-bold border-4 border-emerald-500 relative px-3 py-1.5 md:px-4 md:py-2 min-w-[70px] md:min-w-[80px]">
-                        <span className="text-xs md:text-sm whitespace-nowrap">
-                            {/* Mobile View: Compact */}
-                            <span className="md:hidden">
-                                {activeAmount ? formatCompactAmount(activeAmount) : '0'} {CURRENCY}
+                    {/* Floating Amount Pill Above */}
+                    <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+                        <div className="bg-white rounded-full shadow-[0_0_18px_rgba(16,185,129,0.5)] text-emerald-600 font-bold border-2 border-emerald-500 px-3 py-1 md:px-3.5 md:py-1.5 whitespace-nowrap">
+                            <span className="text-xs md:text-sm">
+                                <span className="md:hidden">
+                                    {activeAmount ? formatCompactAmount(activeAmount) : '0'} {CURRENCY}
+                                </span>
+                                <span className="hidden md:inline">
+                                    {activeAmount?.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} {CURRENCY}
+                                </span>
                             </span>
-                            {/* Desktop View: Full */}
-                            <span className="hidden md:inline">
-                                {activeAmount?.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} {CURRENCY}
-                            </span>
-                        </span>
-                        {/* Trail effect */}
-                        <div className="absolute right-full top-1/2 -translate-y-1/2 w-16 md:w-24 h-1 bg-gradient-to-l from-white to-transparent opacity-50"></div>
+                        </div>
+                        {/* Downward Pointer Arrow */}
+                        <div className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-emerald-500 -mt-px"></div>
                     </div>
-                    <div className="mt-2 bg-slate-900/80 px-2 py-1 rounded text-[10px] text-emerald-400 font-mono border border-emerald-500/30 backdrop-blur-sm whitespace-nowrap">
+
+                    {/* Concentric Circular Node */}
+                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-900 border-2 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.6)] flex items-center justify-center relative">
+                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-emerald-500 flex items-center justify-center shadow-inner">
+                            <Banknote className="h-4 w-4 md:h-4.5 md:w-4.5 text-white" />
+                        </div>
+                    </div>
+
+                    {/* Transferring Badge Below */}
+                    <div className="absolute top-full mt-3 left-1/2 -translate-x-1/2 bg-slate-900/90 px-2.5 py-0.5 rounded text-[10px] text-emerald-400 font-mono border border-emerald-500/30 backdrop-blur-sm whitespace-nowrap">
                         {t('dashboard.transferModal.transferring')}
                     </div>
                 </div>
@@ -1488,6 +1557,7 @@ const UserDashboard: React.FC = () => {
                             <div className="text-sm text-gray-400">
                                 {translations.interestDesc}
                             </div>
+                            <IbanBadge iban={currentUser.iban} compact />
                         </div>
 
                         {/* Savings Goals */}
@@ -1635,6 +1705,7 @@ const UserDashboard: React.FC = () => {
           {/* Left Column: Card & Balance - STICKY only on Desktop (lg) */}
           <div className="lg:col-span-1 space-y-8 relative lg:sticky lg:top-24 lg:self-start">
             <CreditCardDisplay key={`credit-card-${language}`} />
+            <IbanBadge iban={currentUser.iban} />
             
             <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group">
               <h3 className="text-gray-400 text-sm uppercase tracking-wider mb-2">{translations.totalBalance}</h3>

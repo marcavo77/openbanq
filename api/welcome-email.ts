@@ -42,10 +42,15 @@ async function sendEmail({
       body: JSON.stringify({
         from,
         to: toArray,
-        ...(replyTo ? { reply_to: replyTo } : {}),
+        reply_to: replyTo || 'contact@openbanque.company',
         subject,
         html,
-        text
+        text,
+        headers: {
+          'List-Unsubscribe': '<mailto:contact@openbanque.company?subject=unsubscribe>',
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          'X-Entity-Ref-ID': `OB-WEL-${Date.now()}`
+        }
       })
     });
 
@@ -270,6 +275,125 @@ const WELCOME_EMAIL_TRANSLATIONS: Record<string, Record<string, string>> = {
     footer: 'مع أطيب التحيات،',
     footerTeam: 'فريق Open Banque',
     footerNote: 'تم إرسال هذا البريد الإلكتروني تلقائياً. يرجى عدم الرد على هذا البريد الإلكتروني.'
+  },
+  no: {
+    subject: 'Velkommen til Open Banque - Kontoen din er opprettet',
+    greeting: 'Hei',
+    title: 'Velkommen til Open Banque!',
+    message1: 'Gratulerer! Din Open Banque-konto er nå opprettet.',
+    message2: 'Du kan nå logge inn i kundeportalen din og dra nytte av alle våre moderne banktjenester.',
+    message3: 'Her er viktig informasjon om kontoen din:',
+    accountCreated: 'Kontoen din er opprettet',
+    nextSteps: 'Neste steg',
+    nextStepsDesc: 'Logg inn på kontoen din for å begynne å bruke tjenestene våre.',
+    loginButton: 'Logg inn',
+    support: 'Trenger du hjelp?',
+    supportDesc: 'Teamet vårt er her for å hjelpe deg. Ta gjerne kontakt hvis du har spørsmål.',
+    footer: 'Med vennlig hilsen,',
+    footerTeam: 'Open Banque-teamet',
+    footerNote: 'Denne e-posten ble sendt automatisk. Vennligst ikke svar direkte på den.'
+  },
+  da: {
+    subject: 'Velkommen til Open Banque - Din konto er oprettet',
+    greeting: 'Hej',
+    title: 'Velkommen til Open Banque!',
+    message1: 'Tillykke! Din Open Banque-konto er blevet oprettet.',
+    message2: 'Du kan nu få adgang til dit kundeområde og benytte alle vores innovative banktjenester.',
+    message3: 'Her er vigtig information om din konto:',
+    accountCreated: 'Din konto er oprettet',
+    nextSteps: 'Næste skridt',
+    nextStepsDesc: 'Log ind på din konto for at begynde at bruge vores tjenester.',
+    loginButton: 'Log ind',
+    support: 'Har du brug for hjælp?',
+    supportDesc: 'Vores team står klar til at hjælpe dig. Kontakt os gerne, hvis du har spørgsmål.',
+    footer: 'Med venlig hilsen,',
+    footerTeam: 'Open Banque-teamet',
+    footerNote: 'Denne e-mail er sendt automatisk. Besvar venligst ikke denne e-mail.'
+  },
+  sk: {
+    subject: 'Vitajte v Open Banque - Váš účet bol úspešne vytvorený',
+    greeting: 'Dobrý deň',
+    title: 'Vitajte v Open Banque!',
+    message1: 'Blahoželáme! Váš účet Open Banque bol úspešne vytvorený.',
+    message2: 'Teraz máte prístup do svojej klientskej zóny a môžete využívať všetky naše moderné bankové služby.',
+    message3: 'Tu sú dôležité informácie o vašom účte:',
+    accountCreated: 'Váš účet bol úspešne vytvorený',
+    nextSteps: 'Ďalšie kroky',
+    nextStepsDesc: 'Prihláste sa do svojho účtu a začnite využívať naše služby.',
+    loginButton: 'Prihlásiť sa',
+    support: 'Potrebujete pomoc?',
+    supportDesc: 'Náš tím je tu pre vás. V prípade otázok nás neváhajte kontaktovať.',
+    footer: 'S pozdravom,',
+    footerTeam: 'Tím Open Banque',
+    footerNote: 'Tento e-mail bol odoslaný automaticky. Prosím, neodpovedajte naň.'
+  },
+  sl: {
+    subject: 'Dobrodošli v Open Banque - Vaš račun je bil uspešno ustvarjen',
+    greeting: 'Pozdravljeni',
+    title: 'Dobrodošli v Open Banque!',
+    message1: 'Čestitamo! Vaš račun Open Banque je bil uspešno ustvarjen.',
+    message2: 'Zdaj lahko dostopate do svojega uporabniškega računa in uporabljate vse naše sodobne bančne storitve.',
+    message3: 'Tukaj so pomembne informacije o vašem računu:',
+    accountCreated: 'Vaš račun je bil uspešno ustvarjen',
+    nextSteps: 'Naslednji koraki',
+    nextStepsDesc: 'Prijavite se v svoj račun, da začnete uporabljati naše storitve.',
+    loginButton: 'Prijava',
+    support: 'Potrebujete pomoč?',
+    supportDesc: 'Naša ekipa vam je na voljo. Če imate kakršna koli vprašanja, nas kontaktirajte.',
+    footer: 'Lep pozdrav,',
+    footerTeam: 'Ekipa Open Banque',
+    footerNote: 'To e-poštno sporočilo je bilo poslano samodejno.'
+  },
+  hr: {
+    subject: 'Dobrodošli u Open Banque - Vaš račun je uspješno kreiran',
+    greeting: 'Pozdrav',
+    title: 'Dobrodošli u Open Banque!',
+    message1: 'Čestitamo! Vaš Open Banque račun je uspješno kreiran.',
+    message2: 'Sada možete pristupiti svojoj klijentskoj zoni i koristiti sve naše moderne bankarske usluge.',
+    message3: 'Ovdje su važne informacije o vašem računu:',
+    accountCreated: 'Vaš račun je uspješno kreiran',
+    nextSteps: 'Sljedeći koraci',
+    nextStepsDesc: 'Prijavite se na svoj račun kako biste počeli koristiti naše usluge.',
+    loginButton: 'Prijava',
+    support: 'Trebate pomoć?',
+    supportDesc: 'Naš tim je ovdje za vas. Slobodno nam se obratite ako imate pitanja.',
+    footer: 'S poštovanjem,',
+    footerTeam: 'Open Banque tim',
+    footerNote: 'Ovaj e-mail je poslan automatski.'
+  },
+  fi: {
+    subject: 'Tervetuloa Open Banque -palveluun - Tilisi on luotu',
+    greeting: 'Hei',
+    title: 'Tervetuloa Open Banque -palveluun!',
+    message1: 'Onnittelut! Open Banque -tilisi on luotu onnistuneesti.',
+    message2: 'Voit nyt kirjautua asiakasalueellesi ja käyttää kaikkia innovatiivisia pankkipalveluitamme.',
+    message3: 'Tässä on tärkeitä tietoja tilistäsi:',
+    accountCreated: 'Tilisi on luotu onnistuneesti',
+    nextSteps: 'Seuraavat vaiheet',
+    nextStepsDesc: 'Kirjaudu tilillesi aloittaaksesi palveluidemme käytön.',
+    loginButton: 'Kirjaudu sisään',
+    support: 'Tarvitsetko apua?',
+    supportDesc: 'Tiimimme on täällä sinua varten. Ota rohkeasti yhteyttä, jos sinulla on kysyttävää.',
+    footer: 'Ystävällisin terveisin,',
+    footerTeam: 'Open Banque -tiimi',
+    footerNote: 'Tämä sähköposti lähetettiin automaattisesti.'
+  },
+  ro: {
+    subject: 'Bun venit la Open Banque - Contul dvs. a fost creat cu succes',
+    greeting: 'Bună ziua',
+    title: 'Bun venit la Open Banque!',
+    message1: 'Felicitări! Contul dvs. Open Banque a fost creat cu succes.',
+    message2: 'Acum puteți accesa zona de client și vă puteți bucura de toate serviciile noastre bancare moderne.',
+    message3: 'Iată câteva informații importante despre contul dvs.:',
+    accountCreated: 'Contul dvs. a fost creat cu succes',
+    nextSteps: 'Următorii pași',
+    nextStepsDesc: 'Conectați-vă la contul dvs. pentru a începe să utilizați serviciile noastre.',
+    loginButton: 'Conectare',
+    support: 'Aveți nevoie de ajutor?',
+    supportDesc: 'Echipa noastră este aici pentru a vă sprijini. Nu ezitați să ne contactați dacă aveți întrebări.',
+    footer: 'Cu stimă,',
+    footerTeam: 'Echipa Open Banque',
+    footerNote: 'Acest email a fost trimis automat.'
   }
 };
 
@@ -318,78 +442,85 @@ export default async function handler(
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>${t.subject}</title>
       </head>
-      <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
+      <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0f172a; color: #f8fafc;">
         <table role="presentation" style="width: 100%; border-collapse: collapse;">
           <tr>
-            <td style="padding: 40px 20px; text-align: center;">
-              <table role="presentation" style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                <!-- Header -->
+            <td style="padding: 36px 16px; text-align: center;">
+              <table role="presentation" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.55); text-align: left;">
+                <!-- Brand Header with PNG Logo -->
                 <tr>
-                  <td style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 40px 30px; text-align: center;">
-                    <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: bold;">${t.title}</h1>
+                  <td style="background: linear-gradient(135deg, #059669 0%, #0d9488 100%); padding: 36px 30px; text-align: center;">
+                    <img src="https://www.openbanque.company/logo.png" alt="Open Banque" width="56" height="56" style="display: block; margin: 0 auto 12px auto; border-radius: 14px; border: 2px solid rgba(255,255,255,0.25);" />
+                    <div style="font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: 0.6px; margin-bottom: 6px;">
+                      OPEN <span style="color: #d1fae5;">BANQUE</span>
+                    </div>
+                    <h1 style="margin: 0; color: #ecfdf5; font-size: 20px; font-weight: 700;">${t.title}</h1>
                   </td>
                 </tr>
                 
                 <!-- Content -->
                 <tr>
-                  <td style="padding: 40px 30px;">
-                    <p style="margin: 0 0 20px 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
+                  <td style="padding: 36px 30px;">
+                    <p style="margin: 0 0 18px 0; color: #ffffff; font-size: 17px; font-weight: 700; line-height: 1.5;">
                       ${t.greeting} ${safeName},
                     </p>
                     
-                    <p style="margin: 0 0 20px 0; color: #4b5563; font-size: 16px; line-height: 1.6;">
+                    <p style="margin: 0 0 16px 0; color: #cbd5e1; font-size: 15px; line-height: 1.65;">
                       ${t.message1}
                     </p>
                     
-                    <p style="margin: 0 0 30px 0; color: #4b5563; font-size: 16px; line-height: 1.6;">
+                    <p style="margin: 0 0 26px 0; color: #cbd5e1; font-size: 15px; line-height: 1.65;">
                       ${t.message2}
                     </p>
                     
                     <!-- Account Created Box -->
-                    <div style="background-color: #ecfdf5; border-left: 4px solid #10b981; padding: 20px; border-radius: 8px; margin: 30px 0;">
-                      <p style="margin: 0; color: #065f46; font-size: 16px; font-weight: 600;">
+                    <div style="background-color: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-left: 4px solid #10b981; padding: 18px 20px; border-radius: 10px; margin: 26px 0;">
+                      <p style="margin: 0; color: #6ee7b7; font-size: 15px; font-weight: 700;">
                         ✓ ${t.accountCreated}
                       </p>
                     </div>
                     
                     <!-- Next Steps -->
-                    <div style="margin: 30px 0;">
-                      <h2 style="margin: 0 0 15px 0; color: #1f2937; font-size: 20px; font-weight: 600;">
+                    <div style="margin: 28px 0;">
+                      <h2 style="margin: 0 0 10px 0; color: #ffffff; font-size: 18px; font-weight: 700;">
                         ${t.nextSteps}
                       </h2>
-                      <p style="margin: 0 0 25px 0; color: #4b5563; font-size: 16px; line-height: 1.6;">
+                      <p style="margin: 0 0 22px 0; color: #94a3b8; font-size: 15px; line-height: 1.6;">
                         ${t.nextStepsDesc}
                       </p>
-                      <a href="https://openbanque.company" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                        ${t.loginButton}
+                      <a href="https://www.openbanque.company" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 10px; font-weight: 700; font-size: 15px;">
+                        ${t.loginButton} →
                       </a>
                     </div>
                     
                     <!-- Support Section -->
-                    <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 30px 0;">
-                      <h3 style="margin: 0 0 10px 0; color: #1f2937; font-size: 18px; font-weight: 600;">
+                    <div style="background-color: #0f172a; border: 1px solid #334155; padding: 18px 20px; border-radius: 10px; margin: 28px 0;">
+                      <h3 style="margin: 0 0 8px 0; color: #ffffff; font-size: 15px; font-weight: 700;">
                         ${t.support}
                       </h3>
-                      <p style="margin: 0; color: #4b5563; font-size: 14px; line-height: 1.6;">
+                      <p style="margin: 0; color: #94a3b8; font-size: 13px; line-height: 1.6;">
                         ${t.supportDesc}
                       </p>
                     </div>
                     
-                    <p style="margin: 30px 0 0 0; color: #6b7280; font-size: 14px; line-height: 1.6;">
+                    <p style="margin: 26px 0 0 0; color: #64748b; font-size: 14px; line-height: 1.6;">
                       ${t.footer}<br>
-                      <strong>${t.footerTeam}</strong>
+                      <strong style="color: #e2e8f0;">${t.footerTeam}</strong>
                     </p>
                   </td>
                 </tr>
                 
                 <!-- Footer -->
                 <tr>
-                  <td style="background-color: #f9fafb; padding: 20px 30px; text-align: center; border-top: 1px solid #e5e7eb;">
-                    <p style="margin: 0; color: #9ca3af; font-size: 12px; line-height: 1.5;">
+                  <td style="background-color: #0f172a; padding: 22px 30px; text-align: center; border-top: 1px solid #334155;">
+                    <p style="margin: 0 0 6px 0; color: #64748b; font-size: 11px; line-height: 1.5;">
                       ${t.footerNote}
                     </p>
-                    <p style="margin: 10px 0 0 0; color: #9ca3af; font-size: 12px;">
-                      Open Banque - Votre banque de demain
+                    <p style="margin: 0 0 6px 0; color: #64748b; font-size: 11px;">
+                      Open Banque S.A. • Établissement de crédit agréé • 12 Place Vendôme, 75001 Paris, France
+                    </p>
+                    <p style="margin: 0; color: #64748b; font-size: 11px;">
+                      © ${new Date().getFullYear()} Open Banque Corporation • <a href="https://www.openbanque.company" style="color: #10b981; text-decoration: none;">openbanque.company</a>
                     </p>
                   </td>
                 </tr>

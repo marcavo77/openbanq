@@ -4,6 +4,7 @@ import Hero from '../components/Hero';
 import Footer from '../components/Footer';
 import { useBank } from '../context/BankContext';
 import { OpenBanqueIcon } from '../components/Logo';
+import { COMPETITORS } from '../constants';
 import { 
   ShieldCheck, 
   Globe, 
@@ -19,7 +20,9 @@ import {
   Lock,
   Heart,
   Handshake,
-  GraduationCap
+  GraduationCap,
+  Building2,
+  Landmark
 } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
@@ -143,6 +146,129 @@ const LandingPage: React.FC = () => {
             >
               {t('features.cta')} <ArrowRight className="h-4 w-4" />
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Partner Banks Infinite Marquee */}
+      <section className="py-12 md:py-16 border-y border-slate-800/80 bg-slate-950/60 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 mb-8 text-center">
+          <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-[0.2em] mb-2">
+            <Landmark className="h-3.5 w-3.5" />
+            <span>{t('partners.eyebrow')}</span>
+          </div>
+          <h3 className="text-xl md:text-2xl font-bold text-white">{t('partners.title')}</h3>
+        </div>
+        <div className="ob-marquee-container relative overflow-hidden">
+          {/* Edge fades */}
+          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+          <div className="ob-marquee-track flex items-center gap-6 md:gap-8">
+            {[...COMPETITORS, ...COMPETITORS].map((bank, idx) => (
+              <div
+                key={`${bank.symbol}-${idx}`}
+                className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition-colors shrink-0 shadow-sm"
+              >
+                <div className="w-9 h-9 rounded-full bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                  <img
+                    src={`/logos/${bank.symbol.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`}
+                    alt={bank.name}
+                    className="w-full h-full object-contain"
+                    loading="lazy"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      img.style.display = 'none';
+                      if (img.nextElementSibling) {
+                        (img.nextElementSibling as HTMLElement).style.display = 'flex';
+                      }
+                    }}
+                  />
+                  <span className="hidden items-center justify-center text-slate-900 font-bold text-xs w-full h-full">
+                    {bank.symbol.slice(0, 2)}
+                  </span>
+                </div>
+                <div className="whitespace-nowrap">
+                  <div className="text-sm font-semibold text-white leading-tight">{bank.name}</div>
+                  <div className="text-[10px] text-gray-500 font-mono tracking-wider">{bank.symbol}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Corporate Headquarters Section */}
+      <section className="py-24 px-4 bg-gradient-to-b from-slate-900 to-slate-950 relative overflow-hidden">
+        <div className="absolute top-1/3 right-0 w-96 h-96 bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+          {/* Left: Headquarters Photo */}
+          <div className="lg:col-span-6 relative group">
+            <div className="absolute -inset-2 bg-gradient-to-br from-emerald-500/20 via-cyan-500/10 to-transparent rounded-3xl blur-xl opacity-70 group-hover:opacity-100 transition-opacity"></div>
+            <div className="relative rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl">
+              <img
+                src="/images/hero-ob-building.jpg"
+                alt="Open Banque Headquarters"
+                className="w-full h-[360px] md:h-[460px] object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+              <div className="absolute bottom-6 left-6 right-6 glass-panel p-4 md:p-5 rounded-2xl border border-emerald-500/30 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                    <Building2 className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-white font-bold text-sm md:text-base">{t('hq.badge')}</div>
+                    <div className="text-emerald-400 text-xs font-mono tracking-wider">SEPA • SWIFT • ISO 27001</div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30 whitespace-nowrap hidden sm:inline-flex">
+                  {t('hq.status')}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Narrative & Pillars */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-widest">
+              <ShieldCheck className="h-4 w-4" />
+              <span>{t('hq.eyebrow')}</span>
+            </div>
+            <h2 className="text-3xl md:text-5xl font-bold text-white leading-tight">
+              {t('hq.title')}
+            </h2>
+            <p className="text-gray-300 text-base md:text-lg leading-relaxed">
+              {t('hq.description')}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4">
+                <div className="text-emerald-400 font-bold text-lg mb-1">{t('hq.pillar1.title')}</div>
+                <p className="text-gray-400 text-xs leading-relaxed">{t('hq.pillar1.desc')}</p>
+              </div>
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4">
+                <div className="text-emerald-400 font-bold text-lg mb-1">{t('hq.pillar2.title')}</div>
+                <p className="text-gray-400 text-xs leading-relaxed">{t('hq.pillar2.desc')}</p>
+              </div>
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4">
+                <div className="text-emerald-400 font-bold text-lg mb-1">{t('hq.pillar3.title')}</div>
+                <p className="text-gray-400 text-xs leading-relaxed">{t('hq.pillar3.desc')}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4 pt-4">
+              <button
+                onClick={() => setView('REGISTER')}
+                className="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-all shadow-lg shadow-emerald-500/25 flex items-center gap-2"
+              >
+                {t('hq.cta.primary')}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setView('ABOUT')}
+                className="px-7 py-3.5 rounded-xl border border-slate-600 hover:border-emerald-500/50 text-gray-200 hover:text-white font-semibold transition-all"
+              >
+                {t('hq.cta.secondary')}
+              </button>
+            </div>
           </div>
         </div>
       </section>

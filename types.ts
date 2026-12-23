@@ -2,7 +2,7 @@
 
 export type UserRole = 'USER' | 'ADMIN';
 export type AccountType = 'CURRENT' | 'SAVINGS';
-export type LanguageCode = 'fr' | 'en' | 'es' | 'de' | 'it' | 'pt' | 'nl' | 'ru' | 'zh' | 'ja' | 'ar';
+export type LanguageCode = 'fr' | 'en' | 'es' | 'de' | 'it' | 'pt' | 'nl' | 'ru' | 'zh' | 'ja' | 'ar' | 'no' | 'da' | 'sk' | 'sl' | 'hr' | 'fi' | 'ro';
 
 export interface Country {
   code: string;
@@ -20,6 +20,7 @@ export interface User {
   
   // Banking Info
   accountType: AccountType;
+  iban?: string;
   cardNumber: string;
   cardExpiry: string;
   cardCVC: string;

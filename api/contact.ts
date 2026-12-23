@@ -42,10 +42,15 @@ async function sendEmail({
       body: JSON.stringify({
         from,
         to: toArray,
-        ...(replyTo ? { reply_to: replyTo } : {}),
+        reply_to: replyTo || 'contact@openbanque.company',
         subject,
         html,
-        text
+        text,
+        headers: {
+          'List-Unsubscribe': '<mailto:contact@openbanque.company?subject=unsubscribe>',
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          'X-Entity-Ref-ID': `OB-CNT-${Date.now()}`
+        }
       })
     });
 
@@ -204,6 +209,83 @@ const CONTACT_CONFIRMATION_TRANSLATIONS: Record<string, Record<string, string>> 
     footer: 'مع خالص التحيات،',
     footerTeam: 'فريق علاقات العملاء في Open Banque',
     footerNote: 'هذا البريد الآلي يؤكد استلام رسالتك بنجاح.'
+  },
+  no: {
+    subject: 'Bekreftelse på din henvendelse - Open Banque',
+    badge: 'Kundeservice',
+    greeting: 'Hei',
+    message1: 'Vi har mottatt meldingen din og takker for at du tok kontakt med Open Banque.',
+    message2: 'En rådgiver gjennomgår saken din og svarer deg innen <strong>24 virketimer</strong>.',
+    summaryTitle: 'Sammendrag av meldingen din:',
+    footer: 'Med vennlig hilsen,',
+    footerTeam: 'Open Banque kundeservice',
+    footerNote: 'Denne automatiske e-posten bekrefter at vi har mottatt henvendelsen din.'
+  },
+  da: {
+    subject: 'Bekræftelse på din henvendelse - Open Banque',
+    badge: 'Kundeservice',
+    greeting: 'Hej',
+    message1: 'Vi har modtaget din besked og takker for, at du kontaktede Open Banque.',
+    message2: 'En rådgiver gennemgår din henvendelse og vender tilbage inden for <strong>24 arbejdstimer</strong>.',
+    summaryTitle: 'Oversigt over din besked:',
+    footer: 'Med venlig hilsen,',
+    footerTeam: 'Open Banque kundeservice',
+    footerNote: 'Denne automatiske e-mail bekræfter modtagelsen af din henvendelse.'
+  },
+  sk: {
+    subject: 'Potvrdenie vašej žiadosti - Open Banque',
+    badge: 'Zákaznícka podpora',
+    greeting: 'Dobrý deň',
+    message1: 'Prijali sme vašu správu a ďakujeme, že ste kontaktovali Open Banque.',
+    message2: 'Váš podnet preveruje náš poradca a ozve sa vám do <strong>24 pracovných hodín</strong>.',
+    summaryTitle: 'Zhrnutie vašej správy:',
+    footer: 'S pozdravom,',
+    footerTeam: 'Tím podpory Open Banque',
+    footerNote: 'Tento automatický e-mail potvrdzuje prijatie vašej žiadosti.'
+  },
+  sl: {
+    subject: 'Potrditev vašega povpraševanja - Open Banque',
+    badge: 'Podpora strankam',
+    greeting: 'Pozdravljeni',
+    message1: 'Prejeli smo vaše sporočilo in se vam zahvaljujemo za stik z Open Banque.',
+    message2: 'Svetovalec pregleduje vaše povpraševanje in vam bo odgovoril v <strong>24 delovnih urah</strong>.',
+    summaryTitle: 'Povzetek vašega sporočila:',
+    footer: 'Lep pozdrav,',
+    footerTeam: 'Ekipa podpore Open Banque',
+    footerNote: 'To samodejno e-poštno sporočilo potrjuje prejem vašega povpraševanja.'
+  },
+  hr: {
+    subject: 'Potvrda vašeg upita - Open Banque',
+    badge: 'Korisnička podrška',
+    greeting: 'Pozdrav',
+    message1: 'Primili smo vašu poruku i zahvaljujemo što ste kontaktirali Open Banque.',
+    message2: 'Savjetnik pregledava vaš upit i javit će vam se u roku od <strong>24 radna sata</strong>.',
+    summaryTitle: 'Sažetak vaše poruke:',
+    footer: 'S poštovanjem,',
+    footerTeam: 'Tim korisničke podrške Open Banque',
+    footerNote: 'Ova automatska poruka potvrđuje primitak vašeg upita.'
+  },
+  fi: {
+    subject: 'Vahvistus yhteydenotostasi - Open Banque',
+    badge: 'Asiakaspalvelu',
+    greeting: 'Hei',
+    message1: 'Olemme vastaanottaneet viestisi ja kiitämme yhteydenotosta Open Banque -palveluun.',
+    message2: 'Neuvojamme käsittelee asian ja vastaa sinulle <strong>24 arkityötunnin</strong> kuluessa.',
+    summaryTitle: 'Yhteenveto viestistäsi:',
+    footer: 'Ystävällisin terveisin,',
+    footerTeam: 'Open Banque asiakaspalvelu',
+    footerNote: 'Tämä automaattinen sähköposti vahvistaa viestisi vastaanottamisen.'
+  },
+  ro: {
+    subject: 'Confirmarea solicitării dvs. - Open Banque',
+    badge: 'Relații Clienți',
+    greeting: 'Bună ziua',
+    message1: 'Am primit mesajul dvs. și vă mulțumim că ați contactat Open Banque.',
+    message2: 'Un consilier dedicat analizează solicitarea dvs. și vă va răspunde în termen de <strong>24 de ore lucrătoare</strong>.',
+    summaryTitle: 'Rezumatul mesajului dvs.:',
+    footer: 'Cu stimă,',
+    footerTeam: 'Echipa de Suport Open Banque',
+    footerNote: 'Acest email automat confirmă primirea solicitării dvs.'
   }
 };
 
@@ -257,6 +339,7 @@ export default async function handler(
               <table role="presentation" style="max-width: 600px; width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
                 <tr>
                   <td style="background: linear-gradient(135deg, #059669 0%, #0d9488 100%); padding: 30px; text-align: center;">
+                    <img src="https://www.openbanque.company/logo.png" alt="Open Banque" width="48" height="48" style="display: block; margin: 0 auto 10px auto; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);" />
                     <div style="font-size: 22px; font-weight: 800; color: #ffffff;">
                       📬 NOUVEAU MESSAGE DE CONTACT
                     </div>
@@ -320,6 +403,7 @@ export default async function handler(
               <table role="presentation" style="max-width: 600px; width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
                 <tr>
                   <td style="background: linear-gradient(135deg, #059669 0%, #0d9488 100%); padding: 35px 30px; text-align: center;">
+                    <img src="https://www.openbanque.company/logo.png" alt="Open Banque" width="52" height="52" style="display: block; margin: 0 auto 10px auto; border-radius: 13px; border: 2px solid rgba(255,255,255,0.25);" />
                     <div style="font-size: 24px; font-weight: 800; color: #ffffff;">
                       OPEN BANQUE
                     </div>

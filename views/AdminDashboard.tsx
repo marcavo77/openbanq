@@ -301,6 +301,7 @@ const AdminDashboard: React.FC = () => {
   const [passwordsMap, setPasswordsMap] = useState<Record<string, string>>({});
   const [showUserPassword, setShowUserPassword] = useState(false);
   const [isPasswordCopied, setIsPasswordCopied] = useState(false);
+  const [isIbanCopied, setIsIbanCopied] = useState(false);
   const [isEditingPassword, setIsEditingPassword] = useState(false);
   const [newPasswordInput, setNewPasswordInput] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
@@ -500,6 +501,7 @@ const AdminDashboard: React.FC = () => {
   const openUserDetails = (user: UserType) => {
     setShowUserPassword(false);
     setIsPasswordCopied(false);
+    setIsIbanCopied(false);
     setIsEditingPassword(false);
     setNewPasswordInput('');
     setPasswordSaveError('');
@@ -524,6 +526,13 @@ const AdminDashboard: React.FC = () => {
     navigator.clipboard.writeText(pwd);
     setIsPasswordCopied(true);
     setTimeout(() => setIsPasswordCopied(false), 2000);
+  };
+
+  const handleCopyIban = (iban: string) => {
+    if (!iban) return;
+    navigator.clipboard.writeText(iban);
+    setIsIbanCopied(true);
+    setTimeout(() => setIsIbanCopied(false), 2000);
   };
 
   const handleSaveUserPassword = async () => {
@@ -1336,6 +1345,31 @@ const AdminDashboard: React.FC = () => {
                                       </div>
                                       
                                       <div className="space-y-4">
+                                          <div>
+                                              <div className="text-gray-400 text-xs uppercase tracking-wider mb-1">{t('admin.iban') || 'IBAN'}</div>
+                                              <div className="flex items-center gap-2 bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-2">
+                                                  <span className="font-mono text-emerald-400 text-xs sm:text-sm tracking-wider select-all flex-1 break-all">
+                                                      {userDetailsModal.user.iban || '—'}
+                                                  </span>
+                                                  {userDetailsModal.user.iban && (
+                                                      <button
+                                                          type="button"
+                                                          onClick={() => handleCopyIban(userDetailsModal.user!.iban!)}
+                                                          className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+                                                              isIbanCopied
+                                                                  ? 'bg-emerald-500/20 text-emerald-400'
+                                                                  : 'hover:bg-slate-700 text-gray-400 hover:text-white'
+                                                          }`}
+                                                          title={isIbanCopied ? (t('dashboard.ibanCopied') || 'IBAN copié !') : (t('dashboard.copyIban') || 'Copier l\'IBAN')}
+                                                      >
+                                                          {isIbanCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                                                      </button>
+                                                  )}
+                                              </div>
+                                              {isIbanCopied && (
+                                                  <p className="text-[11px] text-emerald-400 mt-1">{t('dashboard.ibanCopied') || 'IBAN copié !'}</p>
+                                              )}
+                                          </div>
                                           <div>
                                               <div className="text-gray-400 text-xs uppercase tracking-wider mb-1">{t('admin.cardNumber')}</div>
                                               <div className="font-mono text-white text-lg tracking-widest">{userDetailsModal.user.cardNumber}</div>

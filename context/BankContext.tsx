@@ -1,7 +1,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef, useCallback, useMemo } from 'react';
 import { User, Transaction, ActiveTransfer, ViewState, AdminLog, Country, AccountType, Message, AdminChatSettings, MarketState, MarketStock, LanguageCode } from '../types';
-import { generateCardNumber, generateCVC, generateExpiry, generateSecurityCode } from '../services/bankService';
+import { generateCardNumber, generateCVC, generateExpiry, generateSecurityCode, generateIBAN } from '../services/bankService';
 import { CURRENCY, COMPETITORS, FAILING_BANKS } from '../constants';
 import { TRANSLATIONS } from '../translations';
 import { 
@@ -176,26 +176,27 @@ export const BankProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState(true);
   
   // Language State with Persistence - French is the default language
+  const VALID_LANGS: LanguageCode[] = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'ru', 'zh', 'ja', 'ar', 'no', 'da', 'sk', 'sl', 'hr', 'fi', 'ro'];
   const [language, setLanguage] = useState<LanguageCode>(() => {
-    const saved = localStorage.getItem('openbanque_lang');
-    const oldSaved = localStorage.getItem('nova_lang');
-    
-    if (saved && saved !== 'pt') {
-      return saved as LanguageCode;
+    const saved = localStorage.getItem('openbanque_lang') as LanguageCode | null;
+    const oldSaved = localStorage.getItem('nova_lang') as LanguageCode | null;
+
+    if (saved && VALID_LANGS.includes(saved)) {
+      return saved;
     }
-    if (oldSaved && oldSaved !== 'pt') {
+    if (oldSaved && VALID_LANGS.includes(oldSaved)) {
       localStorage.setItem('openbanque_lang', oldSaved);
-      return oldSaved as LanguageCode;
+      return oldSaved;
     }
-    
+
     localStorage.setItem('openbanque_lang', 'fr');
     return 'fr';
   });
 
-  // Ensure French on mount if not specified or legacy Portuguese
+  // Ensure French on mount if not specified or invalid
   useEffect(() => {
-    const saved = localStorage.getItem('openbanque_lang');
-    if (!saved || saved === 'pt') {
+    const saved = localStorage.getItem('openbanque_lang') as LanguageCode | null;
+    if (!saved || !VALID_LANGS.includes(saved)) {
       setLanguage('fr');
       localStorage.setItem('openbanque_lang', 'fr');
     }
@@ -204,7 +205,24 @@ export const BankProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     localStorage.setItem('openbanque_lang', language);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
   }, [language]);
+
+  // Defensive auto-IBAN backfill if a logged-in user does not yet have an IBAN
+  useEffect(() => {
+    if (!currentUser?.id || currentUser.iban || currentUser.role === 'ADMIN') return;
+    const newIban = generateIBAN(currentUser.country?.code || 'FR');
+    userService.updateUser(currentUser.id, { iban: newIban })
+      .then((updated) => {
+        if (updated) {
+          setCurrentUser(prev => (prev && prev.id === currentUser.id ? { ...prev, iban: newIban } : prev));
+          setUsers(prev => prev.map(u => (u.id === currentUser.id ? { ...u, iban: newIban } : u)));
+        }
+      })
+      .catch((err) => console.warn('Could not backfill IBAN:', err));
+  }, [currentUser?.id, currentUser?.iban, currentUser?.role]);
 
   // Translation Function - Memoized to ensure components re-render when language changes
   const t = useMemo(() => {
@@ -1193,7 +1211,8 @@ export const BankProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       role: 'USER',
       balance: 0, 
       password: data.password,
-        avatarUrl: avatarUrl || `https://picsum.photos/seed/${data.email}/200/200`,
+      avatarUrl: avatarUrl || `https://picsum.photos/seed/${data.email}/200/200`,
+      iban: generateIBAN(data.country?.code || 'FR'),
       cardNumber: generateCardNumber(),
       cardExpiry: generateExpiry(),
       cardCVC: generateCVC(),
@@ -1309,7 +1328,8 @@ export const BankProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             userId,
             amount,
             adminId: currentUser?.id,
-            adminName: currentUser?.name || 'Super Administrator'
+            adminName: currentUser?.name || 'Super Administrator',
+            language
           })
         });
 

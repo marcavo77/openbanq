@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Open Banque - The Future of Banking</title>
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate icon" type="image/png" href="/logo.png" />
     <!-- Apple Touch Icon -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -86,6 +87,25 @@
       .animate-float-delayed {
         animation: float-delayed 4s ease-in-out infinite;
         animation-delay: 2s;
+      }
+
+      /* Infinite Partner Banks Marquee */
+      @keyframes obMarquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .ob-marquee-track {
+        display: flex;
+        width: max-content;
+        animation: obMarquee 55s linear infinite;
+      }
+      .ob-marquee-container:hover .ob-marquee-track {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ob-marquee-track {
+          animation: none;
+        }
       }
     </style>
   <script type="importmap">

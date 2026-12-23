@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   
   -- Informations bancaires
   account_type TEXT NOT NULL DEFAULT 'CURRENT' CHECK (account_type IN ('CURRENT', 'SAVINGS')),
+  iban TEXT UNIQUE,
   card_number TEXT NOT NULL,
   card_expiry TEXT NOT NULL,
   card_cvc TEXT NOT NULL,
@@ -583,3 +584,11 @@ BEGIN
     (SELECT COUNT(*) FROM public.messages WHERE created_at < NOW() - INTERVAL '6 months')::BIGINT;
 END;
 $$;
+
+-- ============================================================================
+-- 7. Permissions API (Grants)
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;

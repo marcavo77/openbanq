@@ -45,9 +45,16 @@ const getDateHeaderKey = (date: Date, locale: string): string => {
       'ru': 'ru-RU',
       'zh': 'zh-CN',
       'ja': 'ja-JP',
-      'ar': 'ar-SA'
+      'ar': 'ar-SA',
+      'no': 'nb-NO',
+      'da': 'da-DK',
+      'sk': 'sk-SK',
+      'sl': 'sl-SI',
+      'hr': 'hr-HR',
+      'fi': 'fi-FI',
+      'ro': 'ro-RO'
     };
-    const dateLocale = localeMap[locale] || 'en-US';
+    const dateLocale = localeMap[locale] || 'fr-FR';
     
     // Format date using the current language locale
     const formatted = messageDate.toLocaleDateString(dateLocale, { 

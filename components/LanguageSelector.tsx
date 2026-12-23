@@ -17,7 +17,14 @@ const FLAG_CODES: Record<string, string> = {
   ru: 'ru',
   zh: 'cn',
   ja: 'jp',
-  ar: 'sa'
+  ar: 'sa',
+  no: 'no',
+  da: 'dk',
+  sk: 'sk',
+  sl: 'si',
+  hr: 'hr',
+  fi: 'fi',
+  ro: 'ro'
 };
 
 const LanguageSelector: React.FC = () => {
